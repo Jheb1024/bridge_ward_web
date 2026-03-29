@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Permitir lectura y escritura solo a usuarios autenticados
+    // Autorizar solo a usuarios específicos para modificar personas
+    match /persons/{personId} {
+      allow read: if request.auth != null;
+      allow update: if request.auth != null && 
+        (request.auth.token.email == 'hectorcharles123@gmail.com' ||
+         request.auth.token.email == 'jhebreak@gmail.com' ||
+         request.auth.token.email == 'juancardenas2000@hotmail.com');
+      // No permitimos borrar ni crear personas por ahora (asumimos que ya existen o se cargan por script)
+      allow create, delete: if false;
+    }
+
+    // Otras colecciones
+    match /{document=**} {
+      allow read, write: if request.auth != null && document != 'persons/' + request.resource.id;
+    }
+  }
+}
