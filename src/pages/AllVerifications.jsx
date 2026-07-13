@@ -159,7 +159,7 @@ export default function AllVerifications() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {filtered.map(ver => (
             <div key={ver.id} className="card interactive-card" onClick={() => navigate(`/person/${ver.personId}`)}>
-              <div className="flex-split" style={{ marginBottom: '0.5rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{ver.personName}</h3>
                   {ver.isRegistered && <RegistrationBadge />}
@@ -168,7 +168,7 @@ export default function AllVerifications() {
                   Última: {ver.lastDate}
                 </span>
               </div>
-              <div className="flex-split" style={{ alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <StatusBadge status={ver.lastStatus} />
                 </div>

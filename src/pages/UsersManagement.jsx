@@ -60,7 +60,7 @@ export default function UsersManagement() {
           <p>No se encontraron usuarios.</p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <table className="mobile-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   <th style={{ padding: '1rem' }}>Correo Electrónico</th>
@@ -71,12 +71,12 @@ export default function UsersManagement() {
               <tbody>
                 {filteredUsers.map(user => (
                   <tr key={user.email} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '1rem' }}>
+                    <td data-label="Correo" style={{ padding: '1rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <User size={16} /> {user.email}
                       </div>
                     </td>
-                    <td style={{ padding: '1rem' }}>
+                    <td data-label="Rol Actual" style={{ padding: '1rem' }}>
                       <span style={{ 
                         padding: '0.3rem 0.6rem', 
                         borderRadius: '1rem', 
@@ -88,13 +88,13 @@ export default function UsersManagement() {
                         {user.role}
                       </span>
                     </td>
-                    <td style={{ padding: '1rem' }}>
+                    <td data-label="Cambiar Rol" style={{ padding: '1rem' }}>
                       <select 
                         value={user.role} 
                         onChange={(e) => handleRoleChange(user.email, e.target.value)}
                         disabled={updating}
                         className="search-input"
-                        style={{ height: '32px', width: 'auto', paddingLeft: '0.5rem', cursor: 'pointer' }}
+                        style={{ height: '32px', width: 'auto', paddingLeft: '0.5rem', cursor: 'pointer', minWidth: '150px' }}
                       >
                         <option value="admin">Administrador</option>
                         <option value="verifier">Verificador</option>
