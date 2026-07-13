@@ -11,7 +11,7 @@ export default function PersonDetail() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthorized } = useAuth();
+  const { userRole } = useAuth();
 
   const [person, setPerson] = useState(location.state?.person || null);
   const [verifications, setVerifications] = useState([]);
@@ -93,7 +93,7 @@ export default function PersonDetail() {
             {isRegistered && <RegistrationBadge />}
           </h3>
           
-          {isAuthorized && (
+          {userRole === 'admin' && (
             <div style={{ 
               display: 'flex', 
               alignItems: 'center', 

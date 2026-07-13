@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '../../firebase';
 import { ShieldCheck } from 'lucide-react';
 
 export default function AuthScreen() {
@@ -18,7 +19,9 @@ export default function AuthScreen() {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
       } else {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // Create user doc with default 'user' role
+        await setDoc(doc(db, 'users', userCredential.user.email), { role: 'user' });
       }
     } catch (err) {
       if (err.code === 'auth/operation-not-allowed') {

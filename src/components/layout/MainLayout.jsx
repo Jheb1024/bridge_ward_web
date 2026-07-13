@@ -13,9 +13,10 @@ import AttendanceDashboard from '../../pages/AttendanceDashboard';
 import SearchResults from '../../pages/SearchResults';
 import PersonDetail from '../../pages/PersonDetail';
 import MyAttendance from '../../pages/MyAttendance';
+import UsersManagement from '../../pages/UsersManagement';
 
 export default function MainLayout() {
-  const { isAuthorized, user } = useAuth();
+  const { userRole, user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -37,23 +38,23 @@ export default function MainLayout() {
     } else if (query.length === 0) {
       setSearchResults([]);
       if (location.pathname === '/search') {
-        navigate('/');
+        navigate(userRole === 'verifier' ? '/verifications' : '/');
       }
     }
   };
 
   const resetSearch = () => {
-    if (isAuthorized) {
+    if (userRole === 'admin' || userRole === 'verifier') {
       setSearchQuery('');
       setSearchResults([]);
-      navigate('/');
+      navigate(userRole === 'verifier' ? '/verifications' : '/');
     }
   };
 
   return (
     <div className="app-container">
       <header className="header">
-        <div style={{ cursor: isAuthorized ? 'pointer' : 'default' }} onClick={resetSearch}>
+        <div style={{ cursor: (userRole === 'admin' || userRole === 'verifier') ? 'pointer' : 'default' }} onClick={resetSearch}>
           <div className="brand">
             <div className="brand-icon">
               <ShieldCheck size={20} />
@@ -63,9 +64,14 @@ export default function MainLayout() {
         </div>
 
         <div className="nav-links">
-          {isAuthorized && (
+          {(userRole === 'admin' || userRole === 'verifier') && (
             <>
-              <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Inicio</Link>
+              {userRole === 'admin' && (
+                <>
+                  <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Inicio</Link>
+                  <Link to="/users" className={`nav-link ${location.pathname === '/users' ? 'active' : ''}`}>Usuarios</Link>
+                </>
+              )}
               <Link to="/verifications" className={`nav-link ${location.pathname === '/verifications' ? 'active' : ''}`}>Verificaciones</Link>
               <Link to="/attendance-dashboard" className={`nav-link ${location.pathname === '/attendance-dashboard' ? 'active' : ''}`}>Dashboard Asistencias</Link>
             </>
@@ -77,7 +83,7 @@ export default function MainLayout() {
           <LogOut size={20} />
         </button>
 
-        {isAuthorized && (
+        {(userRole === 'admin' || userRole === 'verifier') && (
           <div className="search-container">
             <Search className="search-icon" size={18} />
             <input
@@ -93,9 +99,15 @@ export default function MainLayout() {
 
       <main className="main-content">
         <Routes>
-          {isAuthorized ? (
+          {userRole === 'admin' && (
             <>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/users" element={<UsersManagement />} />
+            </>
+          )}
+          
+          {(userRole === 'admin' || userRole === 'verifier') && (
+            <>
               <Route path="/verifications" element={<AllVerifications />} />
               <Route path="/attendance-dashboard" element={<AttendanceDashboard />} />
               <Route path="/search" element={
@@ -107,12 +119,17 @@ export default function MainLayout() {
               } />
               <Route path="/person/:id" element={<PersonDetail />} />
             </>
-          ) : (
-            <>
-              <Route path="*" element={<Navigate to="/attendance" replace />} />
-            </>
           )}
+
           <Route path="/attendance" element={<MyAttendance />} />
+
+          <Route path="*" element={
+            <Navigate to={
+              userRole === 'admin' ? '/' :
+              userRole === 'verifier' ? '/verifications' :
+              '/attendance'
+            } replace />
+          } />
         </Routes>
       </main>
     </div>
