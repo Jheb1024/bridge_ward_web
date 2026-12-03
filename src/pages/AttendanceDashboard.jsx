@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Search } from 'lucide-react';
 import { getAttendancesByDate } from '../services/attendanceService';
 import { getAllPersons } from '../services/personsService';
 
@@ -8,6 +8,7 @@ export default function AttendanceDashboard() {
   const [persons, setPersons] = useState(new Map());
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date().toLocaleDateString('en-CA'));
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -71,19 +72,35 @@ export default function AttendanceDashboard() {
   const attendedCount = groupedData.filter(d => d.hasAttended).length;
   const missedCount = groupedData.filter(d => !d.hasAttended).length;
 
+  const filteredData = groupedData.filter(d => 
+    d.personName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="page-animate">
       <div className="flex-split" style={{ marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <h2 style={{ margin: 0 }}>Dashboard de Asistencias</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <label className="form-label" style={{ marginBottom: 0 }}>Fecha:</label>
-          <input 
-            type="date" 
-            className="search-input" 
-            style={{ margin: 0, padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', width: 'auto' }}
-            value={selectedDate} 
-            onChange={e => setSelectedDate(e.target.value)} 
-          />
+        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
+          <div className="search-container" style={{ margin: 0, flex: 1, minWidth: '200px', maxWidth: '300px' }}>
+            <Search className="search-icon" size={18} />
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Buscar persona..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <label className="form-label" style={{ marginBottom: 0 }}>Fecha:</label>
+            <input 
+              type="date" 
+              className="search-input" 
+              style={{ margin: 0, padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)', width: 'auto' }}
+              value={selectedDate} 
+              onChange={e => setSelectedDate(e.target.value)} 
+            />
+          </div>
         </div>
       </div>
       
@@ -103,7 +120,7 @@ export default function AttendanceDashboard() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {groupedData.map(data => (
+            {filteredData.map(data => (
               <div key={data.personId} className={`flex-split card ${data.hasAttended ? 'border-left-success' : 'border-left-danger'}`} style={{ padding: '1rem' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1rem' }}>{data.personName}</h3>

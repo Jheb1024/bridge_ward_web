@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, Routes, Route, Navigate } from 'react-router-dom';
-import { ShieldCheck, Search, LogOut } from 'lucide-react';
+import { ShieldCheck, Search, LogOut, Menu, X } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../firebase';
 import { searchPersons } from '../../services/personsService';
@@ -20,8 +20,14 @@ export default function MainLayout() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Close menu on route change
+  React.useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
 
   const handleSearch = async (e) => {
     const query = e.target.value;
@@ -63,27 +69,34 @@ export default function MainLayout() {
           </div>
         </div>
 
-        <div className="nav-links">
+        <div className={`nav-links ${isMenuOpen ? 'open' : ''}`}>
           {(userRole === 'admin' || userRole === 'verifier') && (
             <>
+              <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Inicio</Link>
               {userRole === 'admin' && (
-                <>
-                  <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Inicio</Link>
-                  <Link to="/users" className={`nav-link ${location.pathname === '/users' ? 'active' : ''}`}>Usuarios</Link>
-                </>
+                <Link to="/users" className={`nav-link ${location.pathname === '/users' ? 'active' : ''}`}>Usuarios</Link>
               )}
               <Link to="/verifications" className={`nav-link ${location.pathname === '/verifications' ? 'active' : ''}`}>Verificaciones</Link>
               <Link to="/attendance-dashboard" className={`nav-link ${location.pathname === '/attendance-dashboard' ? 'active' : ''}`}>Dashboard Asistencias</Link>
             </>
           )}
           <Link to="/attendance" className={`nav-link ${location.pathname === '/attendance' ? 'active' : ''}`}>Mi Asistencia</Link>
+          <button className="btn nav-logout mobile-hidden" onClick={() => signOut(auth)} title="Cerrar sesión">
+            <LogOut size={20} />
+          </button>
+          
+          {/* Mobile logout button inside menu */}
+          <button className="btn desktop-hidden" style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid var(--border)' }} onClick={() => signOut(auth)}>
+            <LogOut size={20} /> Cerrar Sesión
+          </button>
         </div>
 
-        <button className="btn nav-logout" onClick={() => signOut(auth)} title="Cerrar sesión">
-          <LogOut size={20} />
+        <button className="hamburger-btn desktop-hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
 
-        {(userRole === 'admin' || userRole === 'verifier') && (
+        {(userRole === 'admin' || userRole === 'verifier') && 
+         (location.pathname === '/' || location.pathname === '/verifications' || location.pathname === '/search') && (
           <div className="search-container">
             <Search className="search-icon" size={18} />
             <input
@@ -99,11 +112,11 @@ export default function MainLayout() {
 
       <main className="main-content">
         <Routes>
+          {(userRole === 'admin' || userRole === 'verifier') && (
+            <Route path="/" element={<Dashboard />} />
+          )}
           {userRole === 'admin' && (
-            <>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/users" element={<UsersManagement />} />
-            </>
+            <Route path="/users" element={<UsersManagement />} />
           )}
           
           {(userRole === 'admin' || userRole === 'verifier') && (
@@ -125,8 +138,7 @@ export default function MainLayout() {
 
           <Route path="*" element={
             <Navigate to={
-              userRole === 'admin' ? '/' :
-              userRole === 'verifier' ? '/verifications' :
+              (userRole === 'admin' || userRole === 'verifier') ? '/' :
               '/attendance'
             } replace />
           } />
